@@ -65,17 +65,17 @@ class TestFindConfig:
 
 class TestInit:
     def test_creates_home_config(self, fake_home, vault):
-        result = runner.invoke(app, ["init", str(vault), "--quick"])
+        result = runner.invoke(app, ["init", "--vault", str(vault), "--quick"])
         assert result.exit_code == 0, result.output
         assert (fake_home / ".keppi" / "keppi.toml").exists()
 
     def test_sets_vault_path_absolute(self, fake_home, vault):
-        runner.invoke(app, ["init", str(vault), "--quick"])
+        runner.invoke(app, ["init", "--vault", str(vault), "--quick"])
         raw = toml.loads((fake_home / ".keppi" / "keppi.toml").read_text())
         assert raw["vault"]["path"] == str(vault.resolve())
 
     def test_does_not_write_to_vault_root(self, fake_home, vault):
-        runner.invoke(app, ["init", str(vault), "--quick"])
+        runner.invoke(app, ["init", "--vault", str(vault), "--quick"])
         assert not (vault / "keppi.toml").exists()
 
     def test_quick_overwrites_without_prompt(self, fake_home, vault):
@@ -83,7 +83,7 @@ class TestInit:
         config_file.parent.mkdir(parents=True)
         config_file.write_text("[vault]\npath = '/old'\n")
 
-        result = runner.invoke(app, ["init", str(vault), "--quick"])
+        result = runner.invoke(app, ["init", "--vault", str(vault), "--quick"])
         assert result.exit_code == 0
         raw = toml.loads(config_file.read_text())
         assert raw["vault"]["path"] == str(vault.resolve())
@@ -94,7 +94,7 @@ class TestInit:
             "[vault]\npath = '.'\n[graph]\ndefault_depth = 7\n"
         )
 
-        result = runner.invoke(app, ["init", str(vault)], input="y\n")
+        result = runner.invoke(app, ["init", "--vault", str(vault)], input="y\n")
         assert result.exit_code == 0, result.output
         raw = toml.loads((fake_home / ".keppi" / "keppi.toml").read_text())
         assert raw["graph"]["default_depth"] == 7
@@ -105,7 +105,7 @@ class TestInit:
         (vault / "keppi.toml").write_text("[vault]\npath = '.'\n[graph]\ndefault_depth = 7\n")
 
         # "n" to migrate, then "n" to overwrite (config doesn't exist yet — just confirm migration=no)
-        result = runner.invoke(app, ["init", str(vault)], input="n\n")
+        result = runner.invoke(app, ["init", "--vault", str(vault)], input="n\n")
         assert result.exit_code == 0
         raw = toml.loads((fake_home / ".keppi" / "keppi.toml").read_text())
         # default_depth should be 2 (the default), not 7 from the old config
