@@ -35,7 +35,12 @@ async function runKeppi(args: string[]): Promise<string> {
   }
 }
 
-const server = new McpServer({ name: "keppi-mcp", version: "1.0.0" });
+/** Build the --vault flag to append to keppi CLI args. */
+function vaultFlag(vault: string): string[] {
+  return ["--vault", vault];
+}
+
+const server = new McpServer({ name: "keppi-mcp", version: "1.1.0" });
 
 // ─── Tools ───────────────────────────────────────────────────────────────────
 
@@ -48,8 +53,8 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ query, top_k, vault }) => {
-    const kw = await runKeppi(["search", query, "--limit", String(top_k), vault]);
-    const sem = await runKeppi(["semantic-search", query, "--limit", String(top_k), vault]);
+    const kw = await runKeppi(["search", query, "--limit", String(top_k), ...vaultFlag(vault)]);
+    const sem = await runKeppi(["semantic-search", query, "--limit", String(top_k), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: `## Keyword results\n${kw}\n\n## Semantic results\n${sem}` }] };
   }
 );
@@ -64,7 +69,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ topic, budget, depth, vault }) => {
-    const result = await runKeppi(["context-pack", topic, "--budget", String(budget), "--depth", String(depth), vault]);
+    const result = await runKeppi(["context-pack", topic, "--budget", String(budget), "--depth", String(depth), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -80,7 +85,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ note, depth, threshold, direction, vault }) => {
-    const result = await runKeppi(["blast-radius", note, "--depth", String(depth), "--threshold", String(threshold), "--direction", direction, vault]);
+    const result = await runKeppi(["blast-radius", note, "--depth", String(depth), "--threshold", String(threshold), "--direction", direction, ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -97,7 +102,7 @@ server.tool(
   async ({ note, top, min_score, vault }) => {
     const args = ["suggest-links", "--top", String(top), "--min-score", String(min_score)];
     if (note) args.push(note);
-    args.push(vault);
+    args.push(...vaultFlag(vault));
     const result = await runKeppi(args);
     return { content: [{ type: "text" as const, text: result }] };
   }
@@ -112,7 +117,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ top, min_size, vault }) => {
-    const result = await runKeppi(["communities", "--top", String(top), "--min-size", String(min_size), vault]);
+    const result = await runKeppi(["communities", "--top", String(top), "--min-size", String(min_size), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -126,7 +131,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ max_bridges, min_shared, vault }) => {
-    const result = await runKeppi(["gaps", "--max-bridges", String(max_bridges), "--min-shared", String(min_shared), vault]);
+    const result = await runKeppi(["gaps", "--max-bridges", String(max_bridges), "--min-shared", String(min_shared), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -138,7 +143,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ vault }) => {
-    const result = await runKeppi(["orphans", vault]);
+    const result = await runKeppi(["orphans", ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -151,7 +156,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ top, vault }) => {
-    const result = await runKeppi(["bridges", "--top", String(top), vault]);
+    const result = await runKeppi(["bridges", "--top", String(top), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -165,7 +170,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ stale, recent, vault }) => {
-    const result = await runKeppi(["drift", "--stale", String(stale), "--recent", String(recent), vault]);
+    const result = await runKeppi(["drift", "--stale", String(stale), "--recent", String(recent), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -178,7 +183,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ top, vault }) => {
-    const result = await runKeppi(["hubs", "--top", String(top), vault]);
+    const result = await runKeppi(["hubs", "--top", String(top), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -191,7 +196,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ top, vault }) => {
-    const result = await runKeppi(["broken-links", "--top", String(top), vault]);
+    const result = await runKeppi(["broken-links", "--top", String(top), ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -205,7 +210,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ source, target, vault }) => {
-    const result = await runKeppi(["path", source, target, vault]);
+    const result = await runKeppi(["path", source, target, ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -217,7 +222,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ vault }) => {
-    const result = await runKeppi(["update", vault]);
+    const result = await runKeppi(["update", ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -229,7 +234,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ vault }) => {
-    const result = await runKeppi(["embed", "--force", vault]);
+    const result = await runKeppi(["embed", "--force", ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
@@ -241,7 +246,7 @@ server.tool(
     vault: z.string().optional().default(DEFAULT_VAULT).describe("Vault directory path."),
   },
   async ({ vault }) => {
-    const result = await runKeppi(["stats", vault]);
+    const result = await runKeppi(["stats", ...vaultFlag(vault)]);
     return { content: [{ type: "text" as const, text: result }] };
   }
 );
